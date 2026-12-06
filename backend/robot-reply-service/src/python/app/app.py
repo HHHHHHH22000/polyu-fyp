@@ -1,35 +1,49 @@
-from transformers import pipeline
-from transformers import AutoModelForImageTextToText, AutoProcessor
-from config.env import *
+from typing import Optional
+
+from flask import Flask
+from flask_cors import CORS
+
+from adapters.model_factory import create_reply_model
+from interfaces.reply_model import IReplyModel
+from services.reply_service import ReplyService
 
 
-GEMMA_MODEL_NAME = "google/gemma-4-E2B-it"
+class AppContext:
+    """Singleton wiring IReplyModel implementation to ReplyService."""
 
-class AppContext():
-    context = None
-    def __init__(self):
-        self._model = AutoModelForImageTextToText.from_pretrained(
-            ROBOT_REPLY_SERVICE_SERVER_GEMMA_PATH,
-            device_map="auto",
-            attn_implementation="eager"
-        )
-        self._processor = AutoProcessor.from_pretrained(
-            ROBOT_REPLY_SERVICE_SERVER_GEMMA_PATH,
-            padding_side="left",
-        )
+    _instance: Optional["AppContext"] = None
+
+    def __init__(self, model: Optional[IReplyModel] = None) -> None:
+        self._model: IReplyModel = model or create_reply_model()
+        self._reply_service = ReplyService(self._model)
+
     @classmethod
-    def get_instance(cls):
-        if cls.context == None:
-            cls.context = cls()
-            return cls.context
-        return cls.context
+    def get_instance(cls) -> "AppContext":
+        if cls._instance is None:
+            cls._instance = cls()
+        return cls._instance
+
     @property
-    def model(self):
+    def model(self) -> IReplyModel:
         return self._model
+
     @property
-    def processor(self):
-        return self._processor
+    def reply_service(self) -> ReplyService:
+        return self._reply_service
+
 
 def use_app() -> AppContext:
     return AppContext.get_instance()
-    
+
+
+def create_flask_app() -> Flask:
+    app = Flask(__name__)
+    CORS(app)
+
+    # Eagerly initialize model adapter on startup
+    use_app()
+
+    from controllers.reply_controller import reply_bp
+
+    app.register_blueprint(reply_bp)
+    return app
