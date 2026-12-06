@@ -19,7 +19,7 @@ async function startServer(): Promise<void> {
 
   if (!isProd) {
     const { createServer: createViteServer } = await import(
-      "./frontend/user-web/node_modules/vite/dist/node/index.js"
+      "./node_modules/vite/dist/node/index.js"
     );
 
     const vite = await createViteServer({
