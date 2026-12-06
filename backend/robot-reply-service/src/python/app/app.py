@@ -1,19 +1,20 @@
 from transformers import pipeline
 from transformers import AutoModelForImageTextToText, AutoProcessor
+from config.env import *
 
-GEMMA_PATH = "C:/Users/learn/Sources/frog-trip-ai/robot/src/resources/gemma-4-E4B-it"
+
 GEMMA_MODEL_NAME = "google/gemma-4-E2B-it"
 
 class AppContext():
     context = None
     def __init__(self):
         self._model = AutoModelForImageTextToText.from_pretrained(
-            GEMMA_PATH,
+            ROBOT_REPLY_SERVICE_SERVER_GEMMA_PATH,
             device_map="auto",
             attn_implementation="eager"
         )
         self._processor = AutoProcessor.from_pretrained(
-            GEMMA_PATH,
+            ROBOT_REPLY_SERVICE_SERVER_GEMMA_PATH,
             padding_side="left",
         )
     @classmethod

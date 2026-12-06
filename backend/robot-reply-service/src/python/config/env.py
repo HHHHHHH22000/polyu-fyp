@@ -1,0 +1,7 @@
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+ROBOT_REPLY_SERVICE_SERVER_PORT=os.getenv("ROBOT_REPLY_SERVICE_SERVER_PORT")
+ROBOT_REPLY_SERVICE_SERVER_GEMMA_PATH=os.getenv("ROBOT_REPLY_SERVICE_SERVER_GEMMA_PATH")
