@@ -5,3 +5,4 @@ torchvision
 torchaudio
 torchcodec>=0.16.0
 python-dotenv
+accelerate
